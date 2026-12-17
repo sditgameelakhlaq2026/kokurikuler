@@ -97,7 +97,7 @@ async function muat(){
 }
 const murid=()=>K[S.kelas]?.s||[];
 function desk(m){
-  const a=m.n.map((v,i)=>v==null?null:{i,v}).filter(Boolean);
+  const a=m.n.map((v,i)=>v==null?null:{i,v}).filter(Boolean).sort((x,y)=>y.v-x.v);
   if(!a.length)return'';
   if(a.length===4&&a.every(x=>x.v===2))return S.pendek?"Ananda mahir beribadah secara mandiri dan konsisten serta menjadi contoh sikap religius di sekolah dan keluarga, membuat karya kreatif sesuai minatnya, mengkritisi hasil karyanya, berinisiatif berbagi hal yang berharga, serta mengenal minat dan bakatnya dan mengeksplorasi pengembangan diri dengan bimbingan minimal.":"Ananda mahir beribadah secara mandiri dan konsisten sesuai ajaran Tuhan Yang Maha Esa, serta menjadi contoh sikap religius di sekolah dan keluarga. Ananda juga mampu membuat karya sederhana yang kreatif sesuai minatnya dan mengkritisi hasil karyanya. Selain itu, Ananda menunjukkan inisiatif berbagi hal yang penting dan berharga kepada teman dan keluarga, serta mengenal minat dan bakatnya sebagai potensi diri dan mengeksplorasi kegiatan pengembangan diri dengan bimbingan minimal.";
   if(S.pendek){
@@ -106,7 +106,7 @@ function desk(m){
     const z=p.pop();
     return'Ananda '+(p.length?p.join(', ')+', serta '+z:z)+'.';
   }
-  const awal=['Ananda ','Ananda juga ','Selain itu, Ananda ','Dalam pengembangan diri, Ananda '];
+  const awal=['Ananda ','Ananda juga ','Selain itu, Ananda ','Ananda pun '];
   return a.map(({i,v},k)=>(k===3?awal[3]:awal[k])+LV[v].toLowerCase()+' dalam '+D[i][2][v]+'.').join(' ');
 }
 function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
