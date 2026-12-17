@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deskripsi Kokurikuler Rapor</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light;--bg:#eef3f0;--card:#fff;--ink:#17302a;--mut:#56706a;--line:#cbdad4;--acc:#0f6b57;--on:#fff;--soft:#e3f0eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101b18;--card:#182723;--ink:#e4efeb;--mut:#9db5ae;--line:#304540;--acc:#5cc8a8;--on:#06231c;--soft:#203630}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101b18;--card:#182723;--ink:#e4efeb;--mut:#9db5ae;--line:#304540;--acc:#5cc8a8;--on:#06231c;--soft:#203630}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:1rem}
+h1{font-size:1.5rem;line-height:1.25;margin:.5rem 0}
+h2{font-size:1.1rem;margin:0}
+p{margin:.4rem 0}.mut{color:var(--mut);font-size:.9rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem;margin:.8rem 0}
+select,textarea,input{width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.5rem}
+button{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem}
+button.p,button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.head{display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+.row{display:grid;grid-template-columns:8rem 1fr;gap:.5rem;align-items:center;margin-top:.6rem}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem}
+.lv button{padding:.4rem .1rem;font-size:.85rem}
+.out{background:var(--soft);border-radius:8px;padding:.7rem;margin:.7rem 0 0}
+@media(max-width:30rem){.row{grid-template-columns:1fr;gap:.25rem}}
+details p{font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Deskripsi Kokurikuler Rapor</h1>
+<p class="mut">SDIT Gameel Akhlaq. Centang tingkat tiap dimensi, lalu salin deskripsinya.</p>
+
+<div class="box" id="masuk"><label for="kode">Kode akses</label><input id="kode" type="password"><div class="bar"><button class="p" id="buka">Masuk</button></div></div>
+<p id="status" role="status"></p>
+<div id="app" hidden>
+<div class="box">
+<label for="kelas">Pilih kelas</label><select id="kelas"></select>
+<p class="mut" id="walas"></p>
+<label for="cari">Cari nama</label><input id="cari" type="search">
+<details><summary>Tambah murid baru</summary><label for="nama">Satu nama per baris</label><textarea id="nama" rows="2"></textarea><div class="bar"><button class="p" id="tambah">Tambah ke kelas ini</button></div></details>
+</div>
+
+<div class="bar">
+<button id="pjg">Deskripsi panjang</button><button id="pdk">Deskripsi pendek</button>
+<button id="semua">Salin semua untuk Excel</button>
+</div>
+<p class="mut" id="info" role="status"></p>
+<div id="list"></div>
+
+<div class="bar"><button id="muat">Muat ulang data</button><button id="keluar">Keluar</button></div>
+</div>
+<details class="box"><summary>Lihat rubrik</summary><div id="rubrik"></div></details>
+</main>
+<script>
+const LV=['Berkembang','Cakap','Mahir'];
+// [nama, awalan panjang, [panjang B,C,M], [pendek B,C,M]]
+const D=[
+['Keimanan & ketakwaan','',["mengenal ajaran Tuhan YME melalui cerita, do’a, dan praktek ibadah sesuai agamanya serta mulai memahami nilai kebaikan dalam kehidupan nyata", "membiasakan diri melaksanakan ajaran Tuhan YME dalam kehidupan nyata secara konsisten dengan bimbingan orang tua dan guru serta mampu mensyukurinya", "melaksanakan ibadah secara mandiri sesuai ajaran Tuhan Yang Maha Esa secara konsisten dalam kehidupan nyata serta menjadi contoh dalam beribadah dan sikap religius di sekolah dan keluarga"],
+['mengenal ajaran agama dan mulai memahami nilai kebaikan','membiasakan diri menjalankan ajaran agama dengan bimbingan dan mensyukurinya','beribadah secara mandiri dan konsisten serta menjadi contoh sikap religius']],
+['Kreativitas','juga',["membuat tindakan dan atau karya sederhana yang kreatif sesuai minat dan kesukaannya", "membuat tindakan dan atau karya sederhana yang kreatif dengan berbagai ide yang sesuai minat dan kesukaannya", "membuat tindakan dan atau karya sederhana yang kreatif dengan berbagai ide yang sesuai minat dan kesukaannya serta mengkritisi tindakan dan atau karya yang dihasilkan"],
+['membuat karya sederhana sesuai minatnya','membuat karya kreatif dengan berbagai ide','membuat karya kreatif dengan berbagai ide dan mengkritisi hasilnya']],
+['Kolaborasi','',["mulai berbagi hal yang dianggap penting dan berharga kepada teman atau anggota keluarga dengan bimbingan guru dan orang tua", "berbagi hal yang dianggap penting dan berharga kepada teman atau anggota keluarga dengan bimbingan guru dan orang tua", "menunjukkan inisiatif untuk berbagi hal yang dianggap penting dan berharga kepada teman atau anggota keluarga"],
+['mulai berbagi hal yang berharga dengan bimbingan','berbagi hal yang berharga dengan bimbingan','berinisiatif berbagi hal yang berharga']],
+['Kemandirian','',["mengenal minat dan bakat sebagai potensi diri dengan bimbingan penuh", "mengenal minat dan bakat sebagai potensi diri dan mengeksplorasi berbagai kegiatan pengembangan diri dengan bimbingan", "mengenal minat dan bakat sebagai potensi diri dan mengeksplorasi berbagai kegiatan pengembangan diri dengan bimbingan minimal"],
+['mengenal minat dan bakatnya dengan bimbingan penuh','mengenal minat dan bakatnya serta mengeksplorasi pengembangan diri dengan bimbingan','mengenal minat dan bakatnya serta mengeksplorasi pengembangan diri dengan bimbingan minimal']]
+];
+// Ganti dengan URL Web App dari Apps Script (berakhiran /exec)
+const API='https://script.google.com/macros/s/AKfycbyCsliCnkH4B8FExtoW06Qt0DnE_oP101YkDv-s7MhIsWU6NIwc0DiPK5Yzi8juZXo/exec';
+let K=[],kode='',S={kelas:0,pendek:false};
+try{kode=sessionStorage.getItem('kode')||''}catch(e){}
+const $=id=>document.getElementById(id),info=$('info'),status_=t=>$('status').textContent=t;
+let antre=Promise.resolve(),tunda=0;
+async function api(d){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({kode,...d})});
+  const j=await r.json();if(j.error)throw Error(j.error);return j;
+}
+function kirim(d){
+  tunda++;status_('Menyimpan…');
+  antre=antre.then(()=>api(d)).then(()=>{if(!--tunda)status_('Tersimpan.')}).catch(e=>{tunda--;status_('BELUM tersimpan: '+e.message+' Tekan Muat ulang data lalu centang lagi.')});
+}
+async function muat(){
+  status_('Memuat…');
+  try{
+    await antre;
+    const {rows}=await api({aksi:'muat'}),peta=new Map();
+    rows.forEach(([id,k,w,nama,...n])=>{if(!peta.has(k))peta.set(k,{k,w,s:[]});peta.get(k).s.push({id,nama,n:[0,1,2,3].map(i=>{const v=LV.indexOf(n[i]);return v<0?null:v})})});
+    K=[...peta.values()];if(!K[S.kelas])S.kelas=0;
+    $('kelas').textContent='';K.forEach((k,i)=>$('kelas').append(new Option(k.k,i)));$('kelas').value=S.kelas;
+    try{sessionStorage.setItem('kode',kode)}catch(e){}
+    $('masuk').hidden=true;$('app').hidden=false;status_('');render();
+  }catch(e){status_('Tidak bisa memuat: '+e.message)}
+}
+const murid=()=>K[S.kelas]?.s||[];
+function desk(m){
+  const a=m.n.map((v,i)=>v==null?null:{i,v}).filter(Boolean);
+  if(!a.length)return'';
+  if(a.length===4&&a.every(x=>x.v===2))return S.pendek?"Ananda mahir beribadah secara mandiri dan konsisten serta menjadi contoh sikap religius di sekolah dan keluarga, membuat karya kreatif sesuai minatnya, mengkritisi hasil karyanya, berinisiatif berbagi hal yang berharga, serta mengenal minat dan bakatnya dan mengeksplorasi pengembangan diri dengan bimbingan minimal.":"Ananda mahir beribadah secara mandiri dan konsisten sesuai ajaran Tuhan Yang Maha Esa, serta menjadi contoh sikap religius di sekolah dan keluarga. Ananda juga mampu membuat karya sederhana yang kreatif sesuai minatnya dan mengkritisi hasil karyanya. Selain itu, Ananda menunjukkan inisiatif berbagi hal yang penting dan berharga kepada teman dan keluarga, serta mengenal minat dan bakatnya sebagai potensi diri dan mengeksplorasi kegiatan pengembangan diri dengan bimbingan minimal.";
+  if(S.pendek){
+    let last;
+    const p=a.map(({i,v})=>{const t=(v!==last?LV[v].toLowerCase()+' dalam ':'')+D[i][3][v];last=v;return t});
+    const z=p.pop();
+    return'Ananda '+(p.length?p.join(', ')+', serta '+z:z)+'.';
+  }
+  const awal=['Ananda ','Ananda juga ','Selain itu, Ananda ','Dalam pengembangan diri, Ananda '];
+  return a.map(({i,v},k)=>(k===3?awal[3]:awal[k])+LV[v].toLowerCase()+' dalam '+D[i][2][v]+'.').join(' ');
+}
+function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
+function copy(t,ok){navigator.clipboard.writeText(t).then(()=>info.textContent=ok,()=>info.textContent='Gagal menyalin. Tekan lama teks deskripsi lalu salin manual.')}
+function render(){
+  $('pjg').setAttribute('aria-pressed',!S.pendek);$('pdk').setAttribute('aria-pressed',S.pendek);
+  const L=$('list');L.textContent='';
+  if(!K.length)return;
+  const M=murid(),q=$('cari').value.trim().toLowerCase();
+  $('walas').textContent='Walas: '+K[S.kelas].w+'. '+M.length+' murid, '+M.filter(m=>m.n.every(v=>v!=null)).length+' sudah lengkap.';
+  M.forEach((m,x)=>{
+    if(!m.nama.toLowerCase().includes(q))return;
+    const c=el('section',null,'box'),h=el('div',null,'head');
+    h.append(el('h2',(x+1)+'. '+m.nama));c.append(h);
+    D.forEach((d,i)=>{
+      const r=el('div',null,'row'),g=el('div',null,'lv');
+      LV.forEach((l,v)=>{const b=el('button',(m.n[i]===v?'✓ ':'')+l);b.setAttribute('aria-pressed',m.n[i]===v);
+        b.onclick=()=>{m.n[i]=m.n[i]===v?null:v;kirim({aksi:'simpan',id:m.id,dim:i,nilai:m.n[i]??''});const y=scrollY;render();scrollTo(0,y)};g.append(b)});
+      r.append(el('span',d[0]),g);c.append(r);
+    });
+    const t=desk(m);
+    if(t){
+      const n=m.n.filter(v=>v!=null).length,cp=el('button','Salin deskripsi');
+      cp.onclick=()=>copy(t,'Deskripsi '+m.nama+' tersalin.');
+      c.append(el('p',t,'out'));
+      if(n<4)c.append(el('p','Baru '+n+' dari 4 dimensi dicentang.','mut'));
+      c.append(cp);
+    }
+    L.append(c);
+  });
+}
+$('kelas').onchange=e=>{S.kelas=+e.target.value;$('cari').value='';info.textContent='';render()};
+$('cari').oninput=render;
+$('tambah').onclick=async()=>{
+  const k=K[S.kelas],daftar=$('nama').value.split('\n').map(x=>x.trim()).filter(Boolean);$('nama').value='';
+  try{for(const nama of daftar){const j=await api({aksi:'tambah',kelas:k.k,walas:k.w,nama});k.s.push({id:j.id,nama:j.nama,n:[null,null,null,null]})}status_('Murid ditambahkan.')}
+  catch(e){status_('Gagal menambah: '+e.message)}
+  render();
+};
+$('pjg').onclick=()=>{S.pendek=false;render()};
+$('pdk').onclick=()=>{S.pendek=true;render()};
+$('buka').onclick=()=>{kode=$('kode').value;muat()};
+$('muat').onclick=muat;
+$('keluar').onclick=()=>{try{sessionStorage.removeItem('kode')}catch(e){}location.reload()};
+$('semua').onclick=()=>copy(['Kelas\tNama\t'+D.map(d=>d[0]).join('\t')+'\tDeskripsi',...murid().map(m=>[K[S.kelas].k,m.nama,...m.n.map(v=>v==null?'':LV[v]),desk(m)].join('\t'))].join('\n'),'Tersalin. Tempel di Excel atau Google Sheets.');
+D.forEach(d=>{$('rubrik').append(el('h2',d[0]));d[2].forEach((t,v)=>$('rubrik').append(el('p',LV[v]+': '+t+'.')))});
+if(kode)muat();
+</script>
+</body>
+</html>
